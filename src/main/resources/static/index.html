@@ -1,4 +1,4 @@
-<html>
+<html lang="en">
     <head>
         <title>Chat WebSocket</title>
         <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
@@ -39,16 +39,17 @@
             
             function sendMessage() {
                 var from = document.getElementById('from').value;
-                var text = document.getElementById('text').value;
-                stompClient.publish({destination: "/app/chat", body: JSON.stringify({'from':from, 'text':text})});
+                var text = document.getElementById('message').value;
+                var to = document.getElementById('to').value;
+                stompClient.publish({destination: "/app/chat", body: JSON.stringify({'from':from, 'to': to, 'message':text, 'date': Date.now()})});
             }
             
             function showMessageOutput(messageOutput) {
                 var response = document.getElementById('response');
                 var p = document.createElement('p');
                 p.style.wordWrap = 'break-word';
-                p.appendChild(document.createTextNode(messageOutput.from + ": " 
-                  + messageOutput.text + " (" + messageOutput.time + ")"));
+                p.appendChild(document.createTextNode("From: " + messageOutput.from + ": "
+                  + messageOutput.message + " (" + messageOutput.date + ") To: " + messageOutput.to));
                 response.appendChild(p);
             }
         </script>
@@ -56,7 +57,12 @@
     <body onload="disconnect()">
         <div>
             <div>
+                <label for="from">From:</label>
                 <input type="text" id="from" placeholder="Choose a nickname"/>
+            </div>
+            <div>
+                <label for="to">To:</label>
+                <input type="text" id="to" placeholder="Choose a person nickname"/>
             </div>
             <br />
             <div>
@@ -67,7 +73,8 @@
             </div>
             <br />
             <div id="conversationDiv">
-                <input type="text" id="text" placeholder="Write a message..."/>
+                <label for="message">Message:</label>
+                <input type="text" id="message" placeholder="Write a messageIn..."/>
                 <button id="sendMessage" onclick="sendMessage();">Send</button>
                 <p id="response"></p>
             </div>
